@@ -277,12 +277,15 @@ def page_landing():
     st.markdown("""
 <div style="background:linear-gradient(145deg,#1A4731,#0D2B1D);border-radius:16px;
             padding:3rem 2rem;text-align:center;margin-bottom:1.5rem;position:relative;overflow:hidden;">
+  <div style="font-size:2.6rem;font-weight:800;letter-spacing:2px;color:#52B788;text-transform:uppercase;line-height:1.1;margin-bottom:.7rem;">
+🌿 ESG COPILOT
+</div>
   <div style="display:inline-block;background:rgba(82,183,136,.2);border:1.5px solid #52B788;
               color:#B7E4C7;font-size:.75rem;font-weight:700;letter-spacing:1.5px;
               text-transform:uppercase;padding:6px 18px;border-radius:40px;margin-bottom:1.2rem;">
     ✦ AI-Powered Sustainability
   </div>
-  <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:800;color:white;
+  <h1 style="font-size:1.25rem;font-weight:800;color:white;
              letter-spacing:-1px;line-height:1.15;margin-bottom:.8rem;">
     Helping Small Businesses<br>Become More Sustainable
   </h1>
@@ -585,19 +588,43 @@ def page_dashboard():
     with cb:
         if st.button("🔄 New Assessment", use_container_width=True): go("profile")
     with cc:
-        # Download JSON report
-        report = {
-            "generated": datetime.now().isoformat(),
-            "business": profile,
-            "scores": scores,
-            "overall": overall,
-            "grade": score_grade(overall)[0],
+        # Download CSV report
+        import csv
+        from io import StringIO
+
+        report_rows = {
+            "Generated": datetime.now().isoformat(),
+            "Business Name": profile.get("name", ""),
+            "Business Type": profile.get("type", ""),
+            "Employees": profile.get("emp", ""),
+            "City": profile.get("city", ""),
+            "Monthly Electricity (kWh)": profile.get("kwh", ""),
+            "Monthly Water (L)": profile.get("water", ""),
+            "Monthly Waste (kg)": profile.get("waste", ""),
+            "Renewable Energy": profile.get("renew", ""),
+            "Staff Training": profile.get("train", ""),
+            "Waste Segregation": profile.get("waste_seg", ""),
+            "Green Procurement": profile.get("green", ""),
+            "Remote Work": profile.get("remote", ""),
+            "Energy Score": scores.get("energy", ""),
+            "Water Score": scores.get("water", ""),
+            "Waste Score": scores.get("waste", ""),
+            "Employee Score": scores.get("employee", ""),
+            "Overall Score": overall,
+            "Grade": score_grade(overall)[0],
         }
+
+        csv_buffer = StringIO()
+        writer = csv.writer(csv_buffer)
+        writer.writerow(["Field", "Value"])
+        for k, v in report_rows.items():
+            writer.writerow([k, v])
+
         st.download_button(
-            "⬇ Download JSON Report",
-            data=json.dumps(report, indent=2),
-            file_name=f"ESG-Report-{profile['name'].replace(' ','-')}.json",
-            mime="application/json",
+            "⬇ Download CSV Report",
+            data=csv_buffer.getvalue(),
+            file_name=f"ESG-Report-{profile['name'].replace(' ','-')}.csv",
+            mime="text/csv",
             use_container_width=True,
         )
 
